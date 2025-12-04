@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إثبات المتطابقات المثلثية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .presentation-container {
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16/9;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 60px;
+            position: relative;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Slide 1 - Introduction */
+        .slide-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .slide-1 h1 {
+            font-size: 4em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: slideDown 1s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-1 .subtitle {
+            font-size: 2em;
+            margin-bottom: 50px;
+            opacity: 0.9;
+        }
+
+        .slide-1 .icon {
+            font-size: 6em;
+            margin-bottom: 30px;
+        }
+
+        /* Content Slides */
+        .slide-content {
+            background: white;
+            width: 100%;
+        }
+
+        .slide-content h2 {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 40px;
+            text-align: center;
+            border-bottom: 4px solid #764ba2;
+            padding-bottom: 20px;
+        }
+
+        .content-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 30px;
+            border-radius: 15px;
+            color: white;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .formula {
+            background: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 10px;
+            font-size: 1.8em;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            font-weight: bold;
+        }
+
+        .proof-step {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            color: #333;
+            font-size: 1.4em;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            margin: 20px 0;
+            font-size: 1.5em;
+        }
+
+        /* Last Slide */
+        .slide-last {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .slide-last h2 {
+            color: white;
+            border-color: white;
+        }
+
+        .student-name {
+            font-size: 2.5em;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            font-size: 1.4em;
+        }
+
+        li::before {
+            content: "✓ ";
+            color: #38ef7d;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">8</span>
+        </div>
+
+        <!-- Slide 1: Introduction -->
+        <div class="slide slide-1 active">
+            <div class="icon">📐</div>
+            <h1>إثبات المتطابقات المثلثية</h1>
+            <p class="subtitle">الصف الثالث الثانوي</p>
+        </div>
+
+        <!-- Slide 2: Definition -->
+        <div class="slide slide-content">
+            <h2>ما هي المتطابقات المثلثية؟</h2>
+            <div class="content-box">
+                <p style="font-size: 1.6em; line-height: 1.8;">
+                    المتطابقات المثلثية هي معادلات تتضمن الدوال المثلثية وتكون صحيحة لجميع قيم المتغيرات التي تحقق شروط التعريف
+                </p>
+            </div>
+            <div class="formula">
+                sin²θ + cos²θ = 1
+            </div>
+            <div class="content-box">
+                <p style="font-size: 1.4em;">
+                    هذه المتطابقة الأساسية تُعد حجر الأساس لإثبات المتطابقات الأخرى
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Pythagorean Identity -->
+        <div class="slide slide-content">
+            <h2>المتطابقات الفيثاغورية</h2>
+            <div class="proof-step">
+                <strong>المتطابقة الأساسية:</strong> sin²θ + cos²θ = 1
+            </div>
+            <div class="proof-step">
+                <strong>المتطابقة الثانية:</strong> 1 + tan²θ = sec²θ
+            </div>
+            <div class="proof-step">
+                <strong>المتطابقة الثالثة:</strong> 1 + cot²θ = csc²θ
+            </div>
+            <div class="content-box">
+                <p style="font-size: 1.4em; text-align: center;">
+                    جميع هذه المتطابقات مشتقة من نظرية فيثاغورس في المثلث القائم
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 4: Example 1 -->
+        <div class="slide slide-content">
+            <h2>مثال (1): إثبات متطابقة</h2>
+            <div class="formula">
+                أثبت أن: tan θ × cos θ = sin θ
+            </div>
+            <div class="example-box">
+                <strong>البرهان:</strong>
+            </div>
+            <div class="proof-step">
+                الطرف الأيمن = tan θ × cos θ
+            </div>
+            <div class="proof-step">
+                = (sin θ / cos θ) × cos θ
+            </div>
+            <div class="proof-step">
+                = sin θ = الطرف الأيسر ✓
+            </div>
+        </div>
+
+        <!-- Slide 5: Example 2 -->
+        <div class="slide slide-content">
+            <h2>مثال (2): إثبات متطابقة</h2>
+            <div class="formula">
+                أثبت أن: (1 - sin²θ) / cos²θ = 1
+            </div>
+            <div class="example-box">
+                <strong>البرهان:</strong>
+            </div>
+            <div class="proof-step">
+                الطرف الأيمن = (1 - sin²θ) / cos²θ
+            </div>
+            <div class="proof-step">
+                = cos²θ / cos²θ &nbsp;&nbsp; (لأن: 1 - sin²θ = cos²θ)
+            </div>
+            <div class="proof-step">
+                = 1 = الطرف الأيسر ✓
+            </div>
+        </div>
+
+        <!-- Slide 6: Tips -->
+        <div class="slide slide-content">
+            <h2>نصائح لإثبات المتطابقات</h2>
+            <ul>
+                <li>ابدأ بالطرف الأكثر تعقيداً وحوله للطرف الأبسط</li>
+                <li>استخدم المتطابقات الأساسية والتعريفات</li>
+                <li>حاول تحويل جميع الدوال إلى sin و cos</li>
+                <li>استخدم التحليل إلى عوامل والتبسيط</li>
+                <li>تدرب على أمثلة متنوعة لاكتساب الخبرة</li>
+            </ul>
+        </div>
+
+        <!-- Slide 7: Applications -->
+        <div class="slide slide-content">
+            <h2>تطبيقات المتطابقات المثلثية</h2>
+            <div class="content-box">
+                <p style="font-size: 1.5em; line-height: 2;">
+                    📊 في الفيزياء: دراسة الحركة الموجية والاهتزازات
+                </p>
+            </div>
+            <div class="content-box">
+                <p style="font-size: 1.5em; line-height: 2;">
+                    🏗️ في الهندسة: حساب المسافات والارتفاعات
+                </p>
+            </div>
+            <div class="content-box">
+                <p style="font-size: 1.5em; line-height: 2;">
+                    🛰️ في علم الفلك: تحديد المواقع والمسافات
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 8: Conclusion -->
+        <div class="slide slide-last">
+            <h2>شكراً لحسن استماعكم</h2>
+            <div class="icon" style="font-size: 5em; margin: 30px 0;">🎓</div>
+            <div style="font-size: 2em; margin: 30px 0;">إعداد الطلاب:</div>
+            <div class="student-name">محمد القحطاني</div>
+            <div class="student-name">محمد عيبان</div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-buttons">
+            <button id="prevBtn" onclick="changeSlide(-1)">السابق</button>
+            <button id="nextBtn" onclick="changeSlide(1)">التالي</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            
+            if (n >= totalSlides) currentSlide = totalSlides - 1;
+            if (n < 0) currentSlide = 0;
+            
+            slides[currentSlide].classList.add('active');
+            
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                changeSlide(e.key === 'ArrowRight' ? -1 : 1);
+            }
+        });
+
+        showSlide(0);
+    </script>
+</body>
+</html>
